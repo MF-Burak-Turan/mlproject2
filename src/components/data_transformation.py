@@ -7,12 +7,29 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import LabelEncoder
-from sklearn.preprocessing import OneHotEncoder, StandardScaler, RobustScaler
+from sklearn.preprocessing import OneHotEncoder, StandardScaler, RobustScaler, FunctionTransformer
 from src.utils import save_object
 
 from src.exception import CustomException
 from src.logger import logging
 import os
+
+def add_bmi_category(X):
+    """
+    X: Dataframe
+    This function adds a new column to a X
+    """
+    df = pd.DataFrame(X).copy()
+    
+    def categorize(BMI):
+        if BMI < 18.5: return 'Underweight'
+        elif 18.5 <= BMI < 25: return 'Normal'
+        elif 25 <= BMI < 30: return 'Overweight'
+        else: return 'Obese'
+        
+    df['BMI_Cat'] = df.iloc[:, 5].apply(categorize)
+    
+    return df
 
 @dataclass
 class DataTransformationConfig:
